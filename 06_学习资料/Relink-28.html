@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relink · 28 天信号实验课</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:28px 5%;max-width:1030px;background:#f4f5f0;color:#162e35;font:16px/1.7 system-ui}small,b,a{color:#07685f}small{letter-spacing:2px}h1,h2{line-height:1.3}section,details{background:white;border:1px solid #dce4df;border-radius:14px;margin:10px 0;padding:15px}section{background:#102e38;color:#fff}svg{display:block;width:100%}input{accent-color:#0da48b;vertical-align:middle}input[type=range]{width:28%}summary{cursor:pointer;font-weight:600}details[open]{border-color:#158673}button{padding:6px 14px;border:0;border-radius:6px;background:#8ae9cb;color:#10373d;cursor:pointer}#stats{color:#8ae9cb}label{display:inline-block;margin-right:10px}p{margin:9px 0}a{font-weight:600}article{border-left:3px solid #0a9482;padding-left:14px;margin-top:12px}
+</style>
+<small>RELINK　 /　EEG LAB　01</small>
+<h1>从一条正弦波到真实脑电</h1>
+<p>28 个学习日，可随时暂停。每天 120 分钟，含回忆 10、阅读 25、休息 10、实验 55、复盘 20。记录一句英文结论。可选加练 30 分钟，每次只改一个变量。</p>
+<section><strong>01　先预测，再拖动</strong><p>横轴固定 1 秒，纵轴固定 ±100 μV。让波变高十倍，再让波峰变密两倍。分别要动哪个滑块？</p>
+<svg viewBox="0 0 800 260" aria-label="一秒内的正弦波形"><path stroke="#47636a" d="M50 20H770M50 120H770M50 220H770M50 20V220M230 20V220M410 20V220M590 20V220M770 20V220"/><g fill="#cedee0" font-size="16"><text x="6" y="26">100</text><text x="24" y="125">0</text><text x="3" y="225">−100</text><text x="48" y="246">0</text><text x="215" y="246">0.25</text><text x="398" y="246">0.5</text><text x="575" y="246">0.75</text><text x="750" y="246">1 s</text></g><path id="wave" fill="none" stroke="#8ae9cb" stroke-width="2.6"/></svg>
+A <input aria-label="振幅" type="range" id="amp" min="1" max="100" value="8"> f <input aria-label="频率" type="range" id="freq" min="1" max="25" value="10"> <button id="reset">重置</button><p id="stats"></p>
+<p>一周期占整张图的 1/f。峰峰值从最低点量到最高点。</p></section>
+<details><summary>自测　x(t) = 6 sin(40πt)，t 的单位是秒。先写下 A、f、T 和峰峰值，再展开。</summary>把 40π 写成 2π × 20。振幅 6，频率 20 Hz，周期 1/20 s = 50 ms，峰峰值 12。用滑块验证。</details>
+<h2>每天学什么</h2><p id="count"></p><p>勾选记录尽量保存在当前浏览器。换浏览器或移动文件可能丢失记录。联网后可打开教材与代码，Think DSP 主页按章节选 chapXX.ipynb，先试做再看 soln。</p><main id="plan"></main>
+<script>
+const $=id=>document.getElementById(id)
+function draw(){
+const a=+$('amp').value,f=+$('freq').value
+$('wave').setAttribute('d',Array.from({length:1441},(_,i)=>(i?'L':'M')+(50+i/2)+' '+(120-a*Math.sin(2*Math.PI*f*i/1440))).join(' '))
+$('stats').textContent='A = '+a+' μV　 f = '+f+' Hz　 T = '+ +(1000/f).toFixed(2)+' ms　 峰峰值 = '+2*a+' μV'
+}
+$('amp').oninput=$('freq').oninput=draw
+$('reset').onclick=()=>{$('amp').value=8;$('freq').value=10;draw()};draw()
+const refs=[
+['周期与频率图解','https://www.mathsisfun.com/algebra/amplitude-period-frequency-phase-shift.html'],
+['Think DSP · 代码与答案','https://allendowney.github.io/ThinkDSP/'],
+['3Blue1Brown · 傅里叶变换','https://www.3blue1brown.com/lessons/fourier-transforms/'],
+['采样与数字化 · 第 3 章','https://www.dspguide.com/ch3.htm'],
+['MNE · EEG 分析入门','https://mne.tools/stable/auto_tutorials/intro/10_overview.html'],
+['PhysioNet · 数据说明','https://physionet.org/content/eegmmidb/1.0.0/'],
+['MNE · 下载指定记录','https://mne.tools/stable/generated/mne.datasets.eegbci.load_data.html'],
+['中文选修 · 信号与系统','https://www.icourse163.org/course/detail.htm?cid=483006']]
+const days=[
+[0,'周期和频率','用上方图把 f 设为 2、5、10、20 Hz，分别写出一周期多少毫秒。','答案依次为 500、200、100、50 ms。'],
+[0,'振幅和峰峰值','固定 10 Hz，把 A 从 8 改成 80。比较最高点、最低点、波峰间距。','峰峰值从 16 变为 160，间距始终为 100 ms。'],
+[0,'读懂公式','对照 A sin(2πft)，拆解 3 sin(8πt)、7 sin(24πt)。','频率分别为 4、12 Hz。自己写出 5 Hz 的式子。'],
+[1,'第一段 Python 波形','第 1 章。修改正弦波示例，画 1 秒 5 Hz，再画 2 秒 5 Hz。','数出 5 和 10 个周期，说明为什么频率没变。'],
+[0,'相位','在昨天的角度里加 π/2，与原图叠在一起。','解释为什么一条从零开始，另一条从最高点开始。'],
+[1,'叠加','第 1 章。把 5 Hz 与 12 Hz 相加，分别画两条原波和合成波。','保留三张图，写下能否凭肉眼分辨两种频率。'],
+[0,'复习或休息','拿纸画出 0.5 秒的 4 Hz 波，振幅 3。用公式检查。','应有两个周期，峰峰值 6。'],
+[3,'采样率','计算 250 Hz 采样时相邻点间隔，画出 10 Hz 波的采样点。','间隔 4 ms，每周期 25 个点。'],
+[3,'混叠','用每秒 40 点分别采样 10 和 50 Hz 正弦波，初相位均为零。','两组点相同。用 sin(θ+2πn)=sin(θ) 解释。'],
+[2,'傅里叶直觉','看绕圆动画，暂停预测哪一个转速会让轨迹偏离中心。','用中文说明为什么试探频率要与信号匹配。'],
+[1,'读频谱','第 1 章。对第 6 天的合成波运行 make_spectrum()，画出频谱。','标出 5 Hz 和 12 Hz 的峰。'],
+[1,'频率分辨率','第 3 章。用 1 秒和 4 秒片段观察 10 与 10.5 Hz 的混合波，不补零。','频率格点间距分别为 1 和 0.25 Hz。'],
+[1,'加噪实验','第 4 章。固定随机种子，给 10 Hz 波加三档白噪声，对比时域和频域。','记录哪一档肉眼难认但频谱仍有峰。'],
+[2,'复习或休息','用自己的话录一段 60 秒讲解。为什么采样时丢失的信息不能靠算力恢复？','用第 9 天的两个频率举例。'],
+[1,'噪声统计','第 4 章。算出噪声均值和标准差，重复生成 5 次。','说明不同实验结果为何不同。'],
+[1,'窗函数','第 3 章。截取 1 秒 10.5 Hz 波，对比加 Hann 窗前后的频谱，各自归一化。','标出主峰宽度和旁边小峰的变化。'],
+[1,'功率谱','第 1、4 章。比较 A 和 2A 两个纯正弦波的均方值，取整数个周期。','振幅翻倍，均方值变成 4 倍。'],
+[1,'分段平均','将 8 秒带噪信号切成 8 段，比较单段功率谱与 8 段功率谱均值。','画出两条曲线，观察噪声起伏。'],
+[7,'滤波','选看第 21 讲的低通部分。在 10 Hz 加 50 Hz 模拟波上试低通，采样率 250 Hz，截止 20 Hz。','画前后频谱，确认保留了哪个峰。'],
+[1,'允许不确定','用之前的 relink_eeg.py 演示程序运行默认值和 --noise 30，读懂判定条件。','解释最大峰与频带占比为什么可能给出不同信息。'],
+[1,'复习或休息','整理一页实验记录，列出输入、方法、结果、一个失败例子。','写清楚模拟波不能证明人的注意力。'],
+[5,'真实数据的标签','阅读数据说明，分清静息、真实运动和想象运动。','标明 R01 睁眼、R02 闭眼，确认记录单位和采样率。'],
+[4,'认识 MNE','阅读 Raw、info 和 plot 部分，不必下载整套示例。','解释通道、时间点、采样率三个词。'],
+[6,'读取两段记录','用下方代码下载受试者 1 的 R01 和 R02。先只看前 5 秒。','检查文件名、采样率、通道数量和时长。'],
+[4,'数据质量','对两段数据画原始波形，找明显跳变或异常大的信号。','标出可疑时间，不凭外观断言异常来源。'],
+[6,'比较频谱','用下方代码画相同通道、相同时间范围的频谱。','记录 8–12 Hz 的平均谱密度，观察哪段更高。'],
+[5,'检验猜想','先预测换人是否一样，再把 subject 改为 2、3，重复实验。','做一张三人表，保留与猜测不符的结果。'],
+[5,'展示与复盘','做一页 Relink 实验报告，用三句话写问题、结果、局限。','说明样本小、记录顺序固定。下一步才考虑按人划分训练和测试。']]
+function count(){$('count').textContent='已完成 '+document.querySelectorAll('main input:checked').length+' / 28'}
+days.forEach(([r,title,task,goal],i)=>{
+if(i%7===0)$('plan').insertAdjacentHTML('beforeend','<h3>第 '+(i/7+1)+' 周　'+['看懂波形','从波形到频谱','处理噪声','探索公开脑电'][i/7]+'</h3>')
+let d=document.createElement('details');d.innerHTML='<summary>Day '+(i+1)+'　'+title+'</summary><article><a target="_blank" rel="noopener" href="'+refs[r][1]+'">'+refs[r][0]+'</a><p>'+task+'</p><p><b>自查　</b>'+goal+'</p><label><input type="checkbox"> 已完成</label></article>'
+let c=d.querySelector('input'),key='relink28.days.'+i;try{c.checked=localStorage.getItem(key)==='1'}catch{}
+c.onchange=()=>{try{localStorage.setItem(key,c.checked?'1':'0')}catch{}count()};$('plan').appendChild(d)
+});count()
+</script>
+<h2>第 4 周 · Python 起步代码</h2><p>在已激活的 Python 虚拟环境里运行 python3 -m pip install mne matplotlib。首次运行需要联网，按提示确认数据下载。第 24 天先运行到 raw.plot，第 26 天再加后面三行。Oz 是后脑区域的一个通道。图用 dB 表示，打印值是线性单位。</p>
+<pre style="overflow:auto;background:white;padding:14px">import mne
+from mne.datasets import eegbci
+
+subject = 1
+for run in [1, 2]:
+    path = eegbci.load_data(subject, [run])[0]
+    raw = mne.io.read_raw_edf(path, preload=True)
+    eegbci.standardize(raw)
+    print(path, raw.info['sfreq'], len(raw.ch_names), raw.times[-1])
+    raw.plot(duration=5, block=True)
+    ps = raw.compute_psd(method='welch', picks=['Oz'], tmin=5, tmax=55, fmin=1, fmax=35, n_fft=320)
+    print(run, ps.get_data(fmin=8, fmax=12).mean()*1e12, 'µV²/Hz')
+    ps.plot(show=True, spatial_colors=False)
+</pre><p>数据来源　Schalk (2009), EEG Motor Movement/Imagery Dataset v1.0.0, PhysioNet. <a href="https://doi.org/10.13026/C28G6P">DOI 10.13026/C28G6P</a>。发布报告前请按数据页列出所需引用。</p></html>

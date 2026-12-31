@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Relink · 外部记忆</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081219;color:#e4f1f4;font:16px/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;--mint:#79e5ce;--edge:#283d48;--muted:#a1b9c4}main{max-width:1100px;margin:auto;padding:32px 5%}header,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{justify-content:space-between}header{border-bottom:1px solid var(--edge);padding-bottom:20px}.logo{font-weight:750;letter-spacing:3px}.logo i{display:inline-block;width:19px;height:19px;border:4px double var(--mint);border-radius:50%;margin-right:10px;vertical-align:-3px}small,.sub,footer{color:var(--muted);font-size:14px}small{font-weight:500;letter-spacing:1px}.mint,#event{color:var(--mint)}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px;margin:30px 0 4px}p{margin:6px 0 18px}button,input,textarea{font:inherit;color:inherit;background:#11222d;border:1px solid var(--edge);border-radius:10px;padding:9px 14px}button{font-size:14px;cursor:pointer}button:hover{border-color:var(--mint)}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--mint);color:#082022;font-weight:650}input,textarea{width:100%;resize:vertical}input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}.search{flex:1;min-width:175px}#q{padding:13px 16px}.grid{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,3fr);gap:18px;margin:18px 0}.panel{background:#0e1d26;border:1px solid var(--edge);padding:22px;border-radius:16px;min-width:0}#list{max-height:425px;overflow:auto;margin-top:14px}.card{text-align:left;display:block;width:100%;margin-bottom:8px;padding:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card.active{border-color:var(--mint);background:#153538;color:var(--mint)}.card span{display:block;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}#preview{background:radial-gradient(ellipse at top right,#15323c,transparent 60%),#0e1d26}h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}#body{white-space:pre-wrap;overflow-wrap:anywhere;max-height:330px;overflow:auto;line-height:1.85}#status{color:#f0c483;font-size:14px;overflow-wrap:anywhere}footer{padding-top:16px;border-top:1px solid var(--edge)}details{margin:20px 0;color:var(--muted);font-size:14px}summary{cursor:pointer}dialog{background:#0d202c;color:inherit;width:min(540px,94%);border:1px solid var(--edge);border-radius:18px}dialog::backdrop{background:#000a}dialog input,textarea{margin:5px 0 12px}#event{font:13px ui-monospace,monospace}.danger{color:#ffb9ab}[hidden]{display:none!important}@media(max-width:730px){.grid{grid-template-columns:1fr}#list{max-height:192px}.panel{padding:15px}main{padding:20px 4%}}
+</style>
+<main>
+<header><div class="logo"><i></i>RELINK <small>/ MEMORY 0.1</small></div><span id="storage" class="sub"></span></header>
+<h1>想找回什么？</h1>
+<p class="sub">试试「一次几秒」，或直接用 ↓ 选中一条，按 Enter 打开。</p>
+<div class="row"><div class="search"><input type="search" aria-label="搜索记忆" id="q" placeholder="搜索标题、原文或内置同义词…" autocomplete="off"></div><button class="primary" id="add">＋ 记一条</button><button id="import">导入 TXT / JSON</button><input hidden id="file" type="file" accept=".txt,.json" multiple></div>
+<div id="status" role="status"></div>
+<div class="grid">
+<section class="panel"><small id="count"></small><div id="list"></div></section>
+<section id="preview" class="panel">
+<small id="source" class="mint">外部记忆　/　待选择</small>
+<h2 id="title">试试只用一个键</h2><p id="body">点击下方「单键扫描」，高亮会自动轮换。轮到你要的笔记时按空格，内容就会显示在这里。再按空格返回扫描。Esc 停止。
+
+这是一种模拟输入方式，未采集脑电。</p>
+<div class="row" id="tools" hidden><button id="back">返回 Esc</button><button id="edit">编辑</button><button id="remove" class="danger">删除</button></div>
+</section></div>
+<div class="row"><button id="scan">单键扫描</button><button id="prev">↑ 上一条</button><button id="next">↓ 下一条</button><button id="ok">打开 ↵</button><button id="cancel">取消</button><span id="event" aria-live="polite">待机</span></div>
+<details><summary>使用方法、数据保存与局限</summary>
+<p>普通模式支持 ↑ ↓、Enter、Esc，点击标题也能打开。单键模式每 1.8 秒换一条，空格打开或返回。窗口失去焦点时停止自动轮换。搜索用本地关键词和少量中英文同义词，长文本会显示首个匹配词附近的原文，可随时展开全文。只返回笔记内容，不调用 AI。</p>
+<p>选择 UTF-8 文本，每个文件成为一条笔记。单个 TXT 上限 1 MB。JSON 仅用于还原本工具的备份，合并时跳过完全相同的笔记。网页不会主动上传内容。本地缓存未加密，浏览器限制、清除数据、更换浏览器或移动文件可能导致记录丢失。请导出备份，避免存敏感信息。</p></details>
+<footer><span>键盘模拟输入　·　浏览器显示　·　离线检索</span><button id="backup">导出 JSON 备份</button></footer>
+</main>
+<dialog id="editor"><form id="form"><h2>保存到外部记忆</h2><label>标题<input id="name" maxlength="200" required></label><label>内容<textarea rows="7" required id="note"></textarea></label><div class="row"><button type="submit" class="primary">保存</button><button type="button" id="discard">放弃</button></div></form></dialog>
+<script>
+'use strict';
+const $=x=>document.getElementById(x), key='relink.memory.v1';
+const defaults=[
+{title:'周期 · 一次要多久？',text:'周期 T 是完成一次振荡的时间。\nT（秒）= 1 / f（Hz）\nT（毫秒）= 1000 / f（Hz）\n\n50 Hz → 每秒 50 次 → 一次 20 毫秒。'},
+{title:'频率 · 一秒几次？',text:'频率 f = 1 / T，T 用秒。\n\n若每 0.025 秒完成一次，1 秒内就有 1 ÷ 0.025 = 40 次，即 40 Hz。'},
+{title:'振幅 · 波有多高？',text:'x(t) = A sin(2πft)\n\n把振幅 A 从 8 调到 80，波峰变高，周期不变。对于这个正弦波，峰峰值是 2|A|。'},
+{title:'采样 · 每周期多少个点？',text:'每周期平均采样点数 = 采样率 / 信号频率。\n250 Hz 采样，信号 10 Hz，每周期平均 25 点。'}];
+const groups=[['周期','一次几秒','一次多久','一次要多久','period'],['频率','一秒几次','每秒几次','frequency'],['采样','sampling'],['振幅','波高','amplitude'],['脑电','eeg'],['傅里叶','fourier','fft']];
+function terms(q){
+ q=q.normalize('NFKC').toLowerCase().trim();
+ const a=q.split(/[\s,，。?？!！]+/).filter(Boolean);
+ for(const g of groups)if(g.some(t=>q.includes(t)))a.push(...g);
+ return [...new Set(a)]
+}
+function rank(records,query){
+ const q=terms(query);
+ return records.map(n=>{
+ const title=n.title.toLowerCase(),body=n.text.toLowerCase();
+ let score=0,hit=-1;
+ for(const t of q){if(title.includes(t))score+=5;const pos=body.indexOf(t);if(pos>=0){score++;if(hit<0)hit=pos}}
+ return {n,score,hit}
+ }).filter(x=>!q.length||x.score).sort((a,b)=>b.score-a.score)
+}
+function validate(items){
+ if(!Array.isArray(items)||items.some(n=>!n||typeof n.title!=='string'||!n.title.trim()||typeof n.text!=='string'||!n.text.trim()))throw Error('笔记格式不正确');
+ return items.map(n=>({title:n.title,text:n.text}))
+}
+let data=defaults.slice(),storageOK=true;
+function storageLabel(){$('storage').textContent=storageOK?'● 本机浏览器缓存':'仅本次会话 · 请导出备份'}
+try{const saved=localStorage.getItem(key);if(saved!==null)data=validate(JSON.parse(saved));localStorage.setItem(key,JSON.stringify(data))}catch{storageOK=false}storageLabel();
+function save(){try{if(storageOK)localStorage.setItem(key,JSON.stringify(data))}catch{storageOK=false}storageLabel()}
+let matches=[],index=0,active=null,timer=null,single=false,editing=null;
+const intro=$('body').textContent;
+function preview(item){
+ active=item?.n||null;$('tools').hidden=!active;
+ $('source').textContent=active?'本地笔记　/　原文':'外部记忆　/　待选择';
+ $('title').textContent=active?active.title:'试试只用一个键';
+ $('body').textContent=active?active.text:intro;
+ if(active&&item.hit>=0&&active.text.length>650){
+ const start=Math.max(0,item.hit-100),end=item.hit+400;
+ $('body').textContent=(start?'…':'')+active.text.slice(start,end)+(active.text.length>end?'…':'');
+ const btn=document.createElement('button');btn.textContent='展开全文';btn.onclick=()=>{$('body').textContent=item.n.text};$('body').append(document.createElement('br'),btn)
+ }
+ $('body').scrollTop=0
+}
+function highlight(){
+ Array.from($('list').children).forEach((b,i)=>b.classList.toggle('active',i===index));
+ const box=$('list'),b=box.children[index];if(!b)return;
+ const r=b.getBoundingClientRect(),p=box.getBoundingClientRect();
+ if(r.bottom>p.bottom)box.scrollTop+=r.bottom-p.bottom;
+ if(r.top<p.top)box.scrollTop-=p.top-r.top
+}
+function refresh(){
+ matches=rank(data,$('q').value);index=0;preview(null);
+ $('count').textContent='检索结果　'+matches.length+' / '+data.length;
+ $('list').replaceChildren();
+ matches.forEach(({n},i)=>{const b=document.createElement('button'),s=document.createElement('span');b.className='card';b.textContent=n.title;s.textContent=n.text.slice(0,80);b.append(s);b.onclick=()=>{index=i;intent('OPEN')};$('list').append(b)});
+ if(!matches.length)$('list').textContent='没有匹配的笔记。换个关键词或新建一条。';
+ for(const id of ['scan','next','prev','ok'])$(id).disabled=!matches.length;highlight()
+}
+function stop(){clearInterval(timer);timer=null;single=false;$('scan').textContent='单键扫描';$('event').textContent='待机'}
+function begin(){if(!matches.length)return;stop();single=true;preview(null);$('q').blur();$('scan').textContent='停止扫描';$('event').textContent='空格打开';timer=setInterval(()=>intent('NEXT'),1800)}
+// Input boundary: only four local commands. Unknown signals are ignored.
+function intent(cmd){
+ if($('editor').open)return;
+ if(cmd==='CANCEL'){stop();preview(null);$('event').textContent='已取消';return}
+ if(!matches.length)return;
+ if(cmd==='OPEN'){clearInterval(timer);timer=null;preview(matches[index]);$('event').textContent=single?'空格返回扫描':'已打开';highlight();return}
+ if(cmd!=='NEXT'&&cmd!=='PREV')return;
+ index=(index+(cmd==='NEXT'?1:-1)+matches.length)%matches.length;preview(null);highlight();$('event').textContent=(single?'空格打开　':'选中　')+(index+1)+' / '+matches.length
+}
+$('q').oninput=()=>{stop();refresh()};
+$('scan').onclick=()=>single?stop():begin();
+for(const [id,cmd] of Object.entries({next:'NEXT',prev:'PREV',ok:'OPEN',cancel:'CANCEL',back:'CANCEL'}))$(id).onclick=()=>intent(cmd);
+document.addEventListener('keydown',e=>{
+ if($('editor').open||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(single&&e.code==='Space'){e.preventDefault();if(!e.repeat){if(active)begin();else intent('OPEN')}return}
+ if(e.target.tagName==='BUTTON'&&e.key==='Enter'&&!['prev','next','ok','cancel','scan','back'].includes(e.target.id))return;
+ const cmd={ArrowUp:'PREV',ArrowDown:'NEXT',Enter:'OPEN',Escape:'CANCEL'}[e.key];
+ if(cmd){e.preventDefault();if(!e.repeat)intent(cmd)}
+});
+window.addEventListener('blur',stop);
+function edit(n){stop();editing=n;$('name').value=n?.title||'';$('note').value=n?.text||'';$('editor').showModal()}
+$('add').onclick=()=>edit(null);$('edit').onclick=()=>edit(active);$('discard').onclick=()=>$('editor').close();
+$('form').onsubmit=e=>{e.preventDefault();const n={title:$('name').value.trim(),text:$('note').value.trim()};if(!n.title||!n.text)return;
+ if(editing)data=data.filter(v=>v!==editing);data.unshift(n);save();$('editor').close();$('q').value='';refresh();intent('OPEN');$('status').textContent='已添加到当前列表。'};
+$('remove').onclick=()=>{stop();if(active&&confirm('删除这条笔记？')){data=data.filter(n=>n!==active);save();refresh();$('status').textContent='已删除。'}};
+$('import').onclick=()=>{stop();$('file').click()};
+$('file').onchange=async e=>{
+ const pending=[];
+ try{for(const f of e.target.files){if(f.size>1000000 && !/\.json$/i.test(f.name))throw Error('单个文件请控制在 1 MB 内');const raw=await f.text();
+ if(/\.txt$/i.test(f.name))pending.push(...validate([{title:f.name,text:raw}]));
+ else if(/\.json$/i.test(f.name))pending.push(...validate(JSON.parse(raw)));
+ else throw Error('请选择 TXT 或 JSON 文件')}
+ const seen=new Set(data.map(n=>JSON.stringify(n)));const fresh=pending.filter(n=>{const k=JSON.stringify(n);if(seen.has(k))return false;seen.add(k);return true});
+ data=fresh.concat(data);save();$('q').value='';refresh();$('status').textContent='导入 '+fresh.length+' 条，跳过重复 '+(pending.length-fresh.length)+' 条。'
+ }catch(err){$('status').textContent='未导入。'+err.message}finally{e.target.value=''}
+};
+$('backup').onclick=()=>{stop();const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Relink-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
+refresh()
+</script></html>

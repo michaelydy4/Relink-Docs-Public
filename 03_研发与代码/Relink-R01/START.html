@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>Relink R01 · 离线复现</title><main style="margin:5% auto;max-width:760px;font:18px/1.7 system-ui"><h1>R01 · 从公开数据开始</h1><p>在 Relink-R01 文件夹使用独立 Python 环境。先执行合成测试，再下载 PhysioNet 的公开示例。结果仅用于离线分析。</p><pre>python -m pip install -r requirements.txt
+python r01.py demo
+python r01.py public --subject 1 --download
+python r01.py public --subject 2 --download
+python r01.py public --subject 3 --download
+python r01_ablation.py</pre><p>来源为 Schalk (2009) <a href="https://doi.org/10.13026/C28G6P">EEG Motor Movement/Imagery Dataset</a>。运行前检查 results 文件夹，重跑可能覆盖同名结果。请勿提交个人记录。</p></main></html>
